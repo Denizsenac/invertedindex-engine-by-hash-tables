@@ -6,6 +6,6 @@ public interface AdtHashTable <Key,Value>{
 	public void put(Key K, Value V);
 	public Value get(Key k);
 	public Value remove(Key K);
-	public int resize(int capacity);
+	public void resize(int capacity);
 	public Boolean isEmpty();	
 }

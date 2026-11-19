@@ -25,4 +25,5 @@ public class HashEntries <Key, Value>{
 	
 	public Key getterKey() {return a;}
 	public Value getterVal() {return b;}
+	public void setterValue(Value V) {b=V;};
 }

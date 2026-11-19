@@ -12,7 +12,30 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 	@Override
 	public void put(Key K, Value V) 
 	{
-		
+		int attempt=0;
+		Boolean put=false;
+		while (put==false) 
+		{
+			int controledIndex=getNextIndex(K,attempt);
+			if(entries[controledIndex]==null) 
+			{
+				entries[controledIndex]=new HashEntries(K,V);
+				put=true;
+				size++;
+			}
+			else if(K.equals(entries[controledIndex].getterKey()))
+			{
+				
+				{
+					entries[controledIndex].setterValue((entries[controledIndex].getterVal()));
+					put=true;
+				}
+			}
+			else 
+			{
+				attempt++;
+			}
+		}
 	}
 	
 	
@@ -25,7 +48,7 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 		
 	}
 	
-	public int resize(int capacity) 
+	public void resize(int capacity) 
 	{
 		
 		capacity=2*capacity;
@@ -33,11 +56,9 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 		{
 			capacity++;
 		}
-		return capacity;
+		
 		
 	}
-	
-	
 	
 	
 	@Override
@@ -90,14 +111,31 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 	    return true; 
 	}
 	
-	protected int ssh() 
+	protected int ssf(String word) 
 	{
-		
+		word=word.toLowerCase();
+		int ssh=0;
+		for(int i=0;i<word.length();i++) 
+		{
+			ssh=ssh+word.charAt(i)-'a'+1;
+		}
+		return ssh;
 	}
 	
-	protected int paf() 
+	protected int paf(String word) 
 	{
-		
+		word=word.toLowerCase();
+		int paf=0; 
+		int constant=33;
+		for(int i=0;i<word.length();i++) 
+		{
+			int numValue=word.charAt(i)-'a'+1;
+			paf=(constant*paf)+numValue;
+			paf=paf%capacity;
+			
+		}
+	
+		return paf;
 	}
 	
 	protected abstract int getNextIndex(Key key, int attempt);
