@@ -19,7 +19,10 @@ public class DoubleHashingHash<Key, Value> extends AbstractHash<Key, Value>
             boolean prime = true;
             for (int j = 2; j * j <= i; j++) 
             {
-                if (i % j == 0) { prime = false; break; }
+                if (i % j == 0) 
+                { 
+                	prime = false; break; 
+                	}
             }
             if (prime) return i;
         }
@@ -40,8 +43,15 @@ public class DoubleHashingHash<Key, Value> extends AbstractHash<Key, Value>
     {
         String word = key.toString().toLowerCase();
         int hashVal;
-        if (usingpaf) { hashVal = paf(word); }
-        else { hashVal = ssf(word); }
+        if (usingpaf) 
+        { 
+        	hashVal = paf(word); 
+        	}
+        else 
+        { 
+        	hashVal = ssf(word);
+        }
+        
         return Math.abs((hashVal + attempt * dk(key)) % capacity);
     }
 }
