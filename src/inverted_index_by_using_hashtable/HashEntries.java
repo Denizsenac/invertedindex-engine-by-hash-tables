@@ -13,9 +13,9 @@ public class HashEntries <Key, Value>{
 		deleted=false;
 	}
 	
-	public void setterDeleted() 
+	public void setterDeleted(Boolean flag) 
 	{
-		deleted=true;
+		deleted=flag;
 	}
 	public Boolean getterDeleted() 
 	{

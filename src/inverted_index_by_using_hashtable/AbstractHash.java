@@ -7,7 +7,9 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 	protected double loadFactor;
 	protected int capacity;
 	protected HashEntries<Key,Value>[] entries;
-	protected Boolean deleted;
+	
+	
+	protected int collisionCount = 0;
 	
 	@Override
 	public void put(Key K, Value V) 
@@ -16,8 +18,14 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 		Boolean put=false;
 		while (put==false) 
 		{
+			if(((double)size / capacity)>= loadFactor) 
+			{
+				resize(capacity);
+			}
+			
 			int controledIndex=getNextIndex(K,attempt);
-			if(entries[controledIndex]==null) 
+			
+			if(entries[controledIndex]==null || entries[controledIndex].getterDeleted()) 
 			{
 				entries[controledIndex]=new HashEntries(K,V);
 				put=true;
@@ -27,15 +35,40 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 			{
 				
 				{
-					entries[controledIndex].setterValue((entries[controledIndex].getterVal()));
+					
+					entries[controledIndex].setterValue(V);
 					put=true;
 				}
 			}
 			else 
 			{
+				collisionCount++;
 				attempt++;
 			}
 		}
+	}
+	
+	
+	@Override
+	public Value remove(Key K) 
+	{
+	    for (int attempt = 0; attempt < capacity; attempt++) 
+	    {
+	        int index = getNextIndex(K, attempt);
+	        if (entries[index] == null) 
+	        {
+	            return null;
+	        }
+	        if (!entries[index].getterDeleted() && entries[index].getterKey().equals(K)) 
+	        {
+	            Value removedValue = entries[index].getterVal();
+	            entries[index].setterDeleted(true);
+	            
+	            size--;
+	            return removedValue;
+	        }
+	    }
+	    return null;
 	}
 	
 	
@@ -48,16 +81,36 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 		
 	}
 	
-	public void resize(int capacity) 
+	@Override
+	public void resize(int cap) 
 	{
-		
-		capacity=2*capacity;
-		while(!isPrime(capacity)) 
+		int oldcap=cap;
+		HashEntries<Key,Value> oldEntries[]=entries;
+		cap=2*cap;
+		while(!isPrime(cap)) 
 		{
-			capacity++;
-		}
+			cap++;
+		}	
 		
+		capacity=cap;
 		
+		this.entries = new HashEntries[cap];
+	    this.size = 0;
+	    this.collisionCount = 0;
+		
+	    rehash(oldEntries,oldcap);
+	    
+	}
+	
+	private void rehash(HashEntries<Key, Value>[] oldEntries, int oldCapacity) 
+	{
+	    for (int i = 0; i < oldCapacity; i++) 
+	    {
+	        if (oldEntries[i] != null && !oldEntries[i].getterDeleted()) 
+	        {
+	            put(oldEntries[i].getterKey(), oldEntries[i].getterVal());
+	        }
+	    }
 	}
 	
 	
@@ -97,6 +150,7 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 
 	    }
 
+	    
 	    return null; 
 	}
 	
@@ -139,6 +193,8 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 	}
 	
 	protected abstract int getNextIndex(Key key, int attempt);
+
+
 	
 	
 	
