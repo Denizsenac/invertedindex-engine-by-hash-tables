@@ -24,7 +24,7 @@ public class LinearProbingHash<Key, Value> extends AbstractHash<Key, Value> {
         {
             hashCode = ssf(word);
         }
-
-        return (hashCode + attempt) % capacity;
+        return Math.abs((hashCode + attempt) % capacity);
+        
     }
 }

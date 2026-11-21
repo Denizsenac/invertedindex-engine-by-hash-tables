@@ -21,6 +21,7 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 			if(((double)size / capacity)>= loadFactor) 
 			{
 				resize(capacity);
+				attempt=0;
 			}
 			
 			int controledIndex=getNextIndex(K,attempt);
@@ -77,6 +78,7 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 		size=0;
 		this.capacity=capacity;
 		this.loadFactor=loadFactor;
+		
 		entries= new HashEntries[capacity];
 		
 	}
@@ -165,36 +167,46 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 	    return true; 
 	}
 	
-	protected int ssf(String word) 
-	{
-		word=word.toLowerCase();
-		int ssh=0;
-		for(int i=0;i<word.length();i++) 
-		{
-			ssh=ssh+word.charAt(i)-'a'+1;
-		}
-		return ssh;
-	}
-	
-	protected int paf(String word) 
-	{
-		word=word.toLowerCase();
-		int paf=0; 
-		int constant=33;
-		for(int i=0;i<word.length();i++) 
-		{
-			int numValue=word.charAt(i)-'a'+1;
-			paf=(constant*paf)+numValue;
-			paf=paf%capacity;
-			
-		}
-	
-		return paf;
-	}
+    protected int ssf(String word) 
+    {
+        word = word.toLowerCase();
+        int sum = 0;
+        for (int i = 0; i < word.length(); i++) 
+        {
+            char c = word.charAt(i);
+            if (c >= 'a' && c <= 'z') 
+            {
+                sum += (c - 'a' + 1);
+            }
+        }
+        return Math.abs(sum);
+    }
+    
+    protected int paf(String word) 
+    {
+        word = word.toLowerCase();
+        int paf = 0; 
+        int constant = 33;
+        for (int i = 0; i < word.length(); i++) 
+        {
+            char c = word.charAt(i);
+            if (c >= 'a' && c <= 'z') 
+            {
+                int numValue = c - 'a' + 1;
+                paf = (constant * paf) + numValue;
+                paf = paf % capacity;
+            }
+        }
+        return Math.abs(paf);
+    }
 	
 	protected abstract int getNextIndex(Key key, int attempt);
 
-
+	@Override
+	public int getCollisionCount() {
+	    return collisionCount;
+	}
+	
 	
 	
 	

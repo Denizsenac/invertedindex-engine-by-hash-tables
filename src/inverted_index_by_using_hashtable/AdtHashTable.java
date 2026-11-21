@@ -8,4 +8,5 @@ public interface AdtHashTable <Key,Value>{
 	public Value remove(Key K);
 	public void resize(int capacity);
 	public Boolean isEmpty();	
+	int getCollisionCount();
 }

@@ -54,4 +54,12 @@ public class DoubleHashingHash<Key, Value> extends AbstractHash<Key, Value>
         
         return Math.abs((hashVal + attempt * dk(key)) % capacity);
     }
+    
+    
+    @Override
+    public void resize(int cap) 
+    {
+        super.resize(cap);        
+        this.q = findQ(capacity); }
+    
 }
