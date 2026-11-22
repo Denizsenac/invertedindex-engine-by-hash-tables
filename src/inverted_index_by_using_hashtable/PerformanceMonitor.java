@@ -10,51 +10,58 @@ public class PerformanceMonitor {
 	 private String delimiters;
 	    private LinearProbingHash<String, Boolean> stopWords;
 	    private String[] searchWords;
-	    private InvertedIndex lastIndex;
+	    private InvertedIndex finalIndex;
 	    public PerformanceMonitor() {
-	        // Ortak kaynakları bir kere yüklüyoruz
+	        
 	        this.delimiters = FileReader.loadDelimiters("delimiters.txt");
 	        this.stopWords = FileReader.loadStopWords("stop_words_en.txt");
 	        this.searchWords = FileReader.loadSearchWords("1000.txt");
 	    }
-	    // PDF Sayfa 4'teki 8 senaryoyu koşturan ve Table 1'i basan metot
+	    
 	    public void runPerformanceMatrix() {
-	        System.out.println("\n--------------------------------------------------");
-	        System.out.println("Table 1: 8 Farklı Senaryonun Testi Başlatılıyor...");
-	        System.out.println("--------------------------------------------------\n");
+	        System.out.println("\n****************************************");
+	        System.out.println("SHOW IS STARTING WANTED TESTS COMING UP");
+	        System.out.println("****************************************\n");
 	        double[] loadFactors = {0.5, 0.8};
 	        String[] hashFunctions = {"SSF", "PAF"};
 	        String[] collisionTypes = {"LP", "DH"};
+	        
 	        String[] resultsTable = new String[8];
 	        int tableRowIndex = 0;
-	        for (double lf : loadFactors) {
-	            for (String hf : hashFunctions) {
-	                for (String ct : collisionTypes) {
+	        for (double lodfactor : loadFactors) 
+	        {
+	            for (String hashfunction : hashFunctions) 
+	            {
+	                for (String collisiontype : collisionTypes) 
+	                {
 	                    
-	                    System.out.println("\n>>> TEST KOŞULUYOR: [LoadFactor=" + (int)(lf * 100) + "%, Hash=" + hf + ", Collision=" + ct + "] <<<");
-	                    InvertedIndex index = new InvertedIndex(hf, ct, 1000, lf);
-	                    this.lastIndex = index;
-	                    // 1. İndeksleme süresi
-	                    long indexingTime = FileReader.indexBBCDataset("bbc", index, stopWords, delimiters);
-	                    System.out.println("DIŞ TABLODAKİ TOPLAM KELİME SAYISI: " + index.outerTable.size());
-	                    // 2. Çakışma sayısı
+	                    System.out.println("----Testing: [LoadFactor=" + (int)(lodfactor * 100) + "%, Hash=" + hashfunction + ", Collision=" + collisiontype + "] ");
+	                    InvertedIndex index = new InvertedIndex(hashfunction, collisiontype, 1000, lodfactor);
+	                    this.finalIndex = index;
+	                   
+	                    long indexingTime = FileReader.indexBBCData("bbc", index, stopWords, delimiters);
+	                    System.out.println("Outer Table's word number: " + index.outerTable.size());
+	                   
 	                    int collisionCount = index.getCollisionCount();
-	                    // 3. 1000 kelimelik arama süreleri
-	                    long totalSearchTime = 0;
-	                    long minSearchTime = Long.MAX_VALUE;
-	                    long maxSearchTime = Long.MIN_VALUE;
+	                    
+	                    long totalSearchingTime = 0;
+	                    long minimumTime = Long.MAX_VALUE;
+	                    long maximumTime = Long.MIN_VALUE;
 	                    for (String word : searchWords) {
 	                        if (word == null) continue;
 	                        long tStart = System.nanoTime();
 	                        index.search(word);
 	                        long duration = System.nanoTime() - tStart;
-	                        totalSearchTime += duration;
-	                        if (duration < minSearchTime) minSearchTime = duration;
-	                        if (duration > maxSearchTime) maxSearchTime = duration;
+	                        
+	                        totalSearchingTime += duration;
+	                        if (duration < minimumTime ) minimumTime = duration;
+	                        if (duration > maximumTime ) maximumTime = duration;
 	                    }
-	                    double avgSearchTime = (double) totalSearchTime / searchWords.length;
-	                    String row = String.format("| a=%-3d%% | %-4s | %-2s | %-15d | %-14d ms | %-12.2f ns | %-12d ns | %-12d ns |",
-	                            (int)(lf * 100), hf, ct, collisionCount, indexingTime, avgSearchTime, minSearchTime, maxSearchTime);
+	                    double averageTime = (double) totalSearchingTime / searchWords.length;
+	                    
+	                    
+	                    String row = String.format("| a=%-3d%% | %-4s | %-4s | %,15d | %,14d | %,13.2f | %,13d | %,13d |",
+	                            (int)(lodfactor * 100), hashfunction, collisiontype, collisionCount, indexingTime, averageTime, minimumTime, maximumTime);
 	                    
 	                    resultsTable[tableRowIndex++] = row;
 	                }
@@ -62,34 +69,42 @@ public class PerformanceMonitor {
 	        }
 	        printTable(resultsTable);
 	    }
-	    // Çıktı tablosunu formatlayan yardımcı metot
+	    
 	    private void printTable(String[] resultsTable) {
-	        System.out.println("\n\n=========================================================================================================================");
-	        System.out.println("                                               TABLE 1: PERFORMANCE MATRIX                                               ");
-	        System.out.println("=========================================================================================================================");
+	        String separator = "+--------+------+------+-----------------+----------------+---------------+---------------+---------------+";
+	        
+	        System.out.println("\n");
+	        System.out.println("=================================================================================================================");
+	        System.out.println("                                           TABLE 1: PERFORMANCE MATRIX                                           ");
+	        System.out.println("=================================================================================================================");
+	        System.out.println(separator);
 	        System.out.println("| Load   | Hash | Coll | Collision       | Indexing       | Avg Search    | Min Search    | Max Search    |");
 	        System.out.println("| Factor | Func | Hand | Count           | Time (ms)      | Time (ns)     | Time (ns)     | Time (ns)     |");
-	        System.out.println("|--------|------|------|-----------------|----------------|---------------|---------------|---------------|");
+	        System.out.println(separator);
 	        
 	        for (String row : resultsTable) {
 	            System.out.println(row);
 	        }
-	        System.out.println("=========================================================================================================================\n");
+	        System.out.println(separator);
+	        System.out.println("=================================================================================================================\n");
 	    }
-	    // İnteraktif arama konsolu
-	    public void startInteractiveSearch() {
-	        if (lastIndex == null) return;
+	    
+	    public void startInteractiveSearch() 
+	    {
+	        if (finalIndex == null) return;
 	        Scanner scanner = new Scanner(System.in);
-	        System.out.println("Arama moduna geçildi. Aramak istediğiniz kelimeyi yazın (Çıkmak için 'q'):");
+	        System.out.println("Searching engine activated. Enter what you want to search? If you want to exit press 9");
+	        
+	        
 	        while (true) {
-	            System.out.print("\n> Search: ");
+	            System.out.print("Search: ");
 	            String query = scanner.nextLine().trim();
-	            if (query.equalsIgnoreCase("q")) {
-	                System.out.println("Program sonlandırıldı.");
+	            if (query.equalsIgnoreCase("9")) {
+	                System.out.println("END OF THE SHOW");
 	                break;
 	            }
 	            if (!query.isEmpty()) {
-	                lastIndex.printSearchResult(lastIndex.search(query));
+	                finalIndex.printSearchResult(finalIndex.search(query));
 	            }
 	        }
 	        scanner.close();

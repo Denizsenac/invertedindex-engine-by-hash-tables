@@ -6,26 +6,7 @@ import java.util.Scanner;
 
 public class FileReader {
 
-    // Kendi yazdığımız Trim metodu (Baş ve sondaki boşlukları temizler)
-    public static String myTrim(String s) {
-        if (s == null) return "";
-        int start = 0;
-        int end = s.length() - 1;
 
-        while (start <= end && s.charAt(start) <= ' ') {
-            start++;
-        }
-        while (end >= start && s.charAt(end) <= ' ') {
-            end--;
-        }
-
-        if (start > end) {
-            return "";
-        }
-        return s.substring(start, end + 1);
-    }
-
-    // BİREBİR HOCANIN VERDİĞİ DELIMITERS TANIMI:
     private static final String DELIMITERS = "[-+=" +
             " " +        //space
             "\r\n " +    //carriage return line fit
@@ -80,92 +61,105 @@ public class FileReader {
         return DELIMITERS;
     }
 
-    // 2. STOP-WORDS Okuma (Kendi LinearProbing tablomuzu kullanıyoruz)
-    public static LinearProbingHash<String, Boolean> loadStopWords(String filePath) {
-        LinearProbingHash<String, Boolean> stopWords = new LinearProbingHash<>(1103, 0.5, false);
-        File file = new File(filePath);
+    public static LinearProbingHash<String, Boolean> loadStopWords(String Path) {
+        LinearProbingHash<String, Boolean> stopWordsList = new LinearProbingHash<>(1103, 0.5, false);
+        File file = new File(Path);
 
-        try {
+        try 
+        {
+        	
             Scanner scan = new Scanner(file, "UTF-8");
             while (scan.hasNextLine()) {
                 String word = myTrim(scan.nextLine()).toLowerCase();
-                if (!word.isEmpty()) {
-                    stopWords.put(word, true);
+                
+                if (!word.isEmpty()) 
+                {
+                	stopWordsList.put(word, true);
                 }
             }
             scan.close();
-            System.out.println("Stop-words yüklendi (" + filePath + ").");
-        } catch (FileNotFoundException e) {
-            System.out.println("HATA: stop_words_en.txt bulunamadı!");
+            System.out.println("Stop-words loaded. (" + Path + ").");
+        } 
+        catch (FileNotFoundException e) 
+        {
+        	
+            System.out.println("ERROR: stop_words_en.txt not found!");
         }
-        return stopWords;
+        return stopWordsList;
     }
 
-    // 3. BBC Klasörünü Gezme ve İndeksleme (Süreyi ölçüp döner)
-    public static long indexBBCDataset(String bbcPath, InvertedIndex index, LinearProbingHash<String, Boolean> stopWords, String delimiters) {
+    public static long indexBBCData(String bbcPath, InvertedIndex index, LinearProbingHash<String, Boolean> stopWords, String delimiters) {
         File bbcFolder = new File(bbcPath);
         if (!bbcFolder.exists()) {
-            System.out.println("HATA: bbc klasörü bulunamadı!");
+            System.out.println("ERROR: bbc folder did not found!");
             return 0;
         }
 
-        System.out.println("BBC dosyaları taranıyor, lütfen bekleyin...");
-        long start = System.currentTimeMillis();
+        System.out.println("BBC files are analyzing");
+        long startTime = System.currentTimeMillis();
 
         int[] fileCount = new int[1];
-        traverseAndIndex(bbcFolder, index, stopWords, delimiters, fileCount);
+        
+        traversingIndexing(bbcFolder, index, stopWords, delimiters, fileCount);
 
-        long end = System.currentTimeMillis();
-        long indexingTime = end - start;
-        System.out.println("İndeksleme bitti! Toplam okunan dosya: " + fileCount[0] + " adet. Süre: " + indexingTime + " ms.");
+        long endTime = System.currentTimeMillis();
+        long indexingTime = endTime- startTime;
+        
+        System.out.println("Total analyzed files: " + fileCount[0] + " Indexing time: " + indexingTime + " ms.");
         return indexingTime;
     }
 
-    // Tüm alt klasörleri derinlemesine gezen yardımcı metot
-    private static void traverseAndIndex(File dir, InvertedIndex index, LinearProbingHash<String, Boolean> stopWords, String delimiters, int[] fileCount) {
-        File[] files = dir.listFiles();
+    private static void traversingIndexing(File directory, InvertedIndex index, LinearProbingHash<String, Boolean> stopWords, String delimiters, int[] fileCounter) {
+        File[] files = directory.listFiles();
         if (files == null) return;
 
-        for (File f : files) {
-            if (f.isDirectory()) {
-                traverseAndIndex(f, index, stopWords, delimiters, fileCount);
-            } else if (f.isFile() && f.getName().endsWith(".txt")) {
-                String docName = f.getParentFile().getName() + "_" + f.getName();
-                readAndIndexFile(f, docName, index, stopWords, delimiters);
-                fileCount[0]++;
+        for (int i = 0; i < files.length; i++) {
+            File file = files[i];
+            
+            if (file.isDirectory()) 
+            {
+            	traversingIndexing(file, index, stopWords, delimiters, fileCounter);
+            } 
+            else if (file.isFile() && file.getName().endsWith(".txt")) 
+            	
+            {
+                String documentName = file.getParentFile().getName() + "_" + file.getName();
+                readingIndexingFile(file, documentName, index, stopWords, delimiters);
+                fileCounter[0]++;
             }
         }
     }
 
-    // Tek bir dosyayı okuyan yardımcı metot (Birebir hocanın istediği split(DELIMITERS))
-    private static void readAndIndexFile(File file, String docName, InvertedIndex index, LinearProbingHash<String, Boolean> stopWords, String delimiters) {
+    private static void readingIndexingFile(File file, String docName, InvertedIndex index, LinearProbingHash<String, Boolean> stopWords, String delimiters) {
         try {
             Scanner scan = new Scanner(file, "UTF-8");
+            
             while (scan.hasNextLine()) {
                 String line = scan.nextLine();
                 
-                // HOCANIN VERDİĞİ PARÇALAMA SATIRI:
+                //given code in delimeters 
                 String[] words = line.split(DELIMITERS);
 
-                for (String w : words) {
-                    w = myTrim(w).toLowerCase();
+                for (int i = 0; i < words.length; i++) {
+                    String w = myTrim(words[i]).toLowerCase();
                     if (!w.isEmpty() && stopWords.get(w) == null) {
                         index.add(w, docName);
                     }
                 }
             }
             scan.close();
-        } catch (FileNotFoundException e) {
-            System.out.println("Dosya açılamadı: " + file.getName());
+        } catch (FileNotFoundException e) 
+        {
+            System.out.println("File Not Found: " + file.getName());
         }
     }
 
-    // 4. ARAMA İÇİN 1000 KELİMEYİ OKUMA
     public static String[] loadSearchWords(String filePath) {
         String[] searchWords = new String[1000];
         File file = new File(filePath);
 
-        try {
+        try 
+        {
             Scanner scan = new Scanner(file, "UTF-8");
             int index = 0;
             while (scan.hasNextLine() && index < 1000) {
@@ -175,10 +169,32 @@ public class FileReader {
                 }
             }
             scan.close();
-            System.out.println("1000 kelimelik arama listesi yüklendi (" + index + " kelime).");
-        } catch (FileNotFoundException e) {
-            System.out.println("HATA: 1000.txt bulunamadı!");
+            System.out.println("'1000' file is loaded (" + index + " words).");
+        } 
+        catch (FileNotFoundException e) {
+            System.out.println("ERROR: 1000.txt not found!");
         }
         return searchWords;
+    }
+    
+    public static String myTrim(String string) 
+    {
+        if (string == null) return "";
+        int startPoint = 0;
+        int endPoint = string.length() - 1;
+
+        while (startPoint <= endPoint&& string.charAt(startPoint) <= ' ') {
+        	startPoint++;
+        }
+        while (endPoint>= startPoint&& string.charAt(endPoint) <= ' ') 
+        {
+        	endPoint--;
+        }
+
+        if (startPoint> endPoint) 
+        {
+            return "";
+        }
+        return string.substring(startPoint,endPoint+ 1);
     }
 }
