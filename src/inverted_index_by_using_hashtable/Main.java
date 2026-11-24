@@ -3,16 +3,16 @@ package inverted_index_by_using_hashtable;
 public class Main {
 
     public static void main(String[] args) {
-    	
-        System.out.println("Arama Motoru ve Performans Testi Başlatılıyor...\n");
+        System.out.println("At the first step you'll see performance test, then searching engine will be started:))) \n");
 
-        PerformanceMonitor monitor = new PerformanceMonitor();
-        
-        // 1. Table 1 için 8 senaryoyu test et ve tabloyu bas
-        monitor.runPerformanceMatrix();
-
-        
-        // 2. Mülakat için arama modunu aç
-        monitor.startInteractiveSearch();
+        try {
+            PerformanceMonitor monitor = new PerformanceMonitor();
+            monitor.runPerformanceMatrix();
+            monitor.startInteractiveSearch();
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid argument error: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("An unexpected error occurred: " + e.getMessage());
+        }
     }
 }

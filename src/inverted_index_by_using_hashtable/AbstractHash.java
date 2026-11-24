@@ -14,40 +14,68 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 	@Override
 	public void put(Key K, Value V) 
 	{
-		int attempt=0;
-		Boolean put=false;
-		while (put==false) 
-		{
-			if(((double)size / capacity)>= loadFactor) 
-			{
-				resize(capacity);
-				attempt=0;
-			}
-			
-			int controledIndex=getNextIndex(K,attempt);
-			
-			if(entries[controledIndex]==null || entries[controledIndex].getterDeleted()) 
-			{
-				entries[controledIndex]=new HashEntries(K,V);
-				put=true;
-				size++;
-			}
-			else if(K.equals(entries[controledIndex].getterKey()))
-			{
-				
-				{
-					
-					entries[controledIndex].setterValue(V);
-					put=true;
-				}
-			}
-			else 
-			{
-				collisionCount++;
-				attempt++;
-			}
+		try {
+	        
+	        if (((double) size / capacity) >= loadFactor) 
+	        {
+	            resize(capacity);
+	        }
+	        
+		} catch (IllegalArgumentException e) {
+	        System.err.println("Error in put(): " + e.getMessage());
+	        return;
+	    }
+
+	    if (((double) size / capacity) >= loadFactor) 
+	    {
+	        resize(capacity);
+	    }
+
+	    int firstDeleted = -1;
+	    int collisions = 0;
+
+	    for (int attempt = 0; attempt < capacity; attempt++) 
+	    {
+	        int idx = getNextIndex(K, attempt);
+
+	        if (entries[idx] == null) 
+	        {
+	            int target = idx;
+	            if (firstDeleted != -1) target = firstDeleted;
+	            entries[target] = new HashEntries(K, V);
+	            size++;
+	            collisionCount += collisions;
+	            return;
+	        }
+	        if (entries[idx].getterDeleted()) 
+	        {
+	            if (firstDeleted == -1) firstDeleted = idx;
+	        }
+	        else if (K.equals(entries[idx].getterKey())) 
+	        {
+	            entries[idx].setterValue(V);
+	            return;
+	        }
+	        else 
+	        {
+	            collisions++;
+	        }
+	    }
+
+	    if (firstDeleted != -1) 
+	    {
+	        entries[firstDeleted] = new HashEntries(K, V);
+	        size++;
+	        collisionCount += collisions;
+	        return;
+	    }
+	    resize(capacity);
+	    put(K, V);
+		
+		
+	    
 		}
-	}
+	
 	
 	
 	@Override
@@ -75,6 +103,10 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 	
 	public AbstractHash(int capacity, double loadFactor) 
 	{
+		while (!isPrime(capacity)) 
+			{
+			capacity++; 
+			}
 		size=0;
 		this.capacity=capacity;
 		this.loadFactor=loadFactor;
@@ -167,7 +199,7 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
 	    return true; 
 	}
 	
-    protected int ssf(String word) 
+	protected int ssf(String word) 
     {
         word = word.toLowerCase();
         int sum = 0;
@@ -177,6 +209,10 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
             if (c >= 'a' && c <= 'z') 
             {
                 sum += (c - 'a' + 1);
+            }
+            else if (c >= '0' && c <= '9') 
+            {
+                sum += (c - '0' + 27);
             }
         }
         return Math.abs(sum);
@@ -190,9 +226,17 @@ public abstract  class AbstractHash<Key, Value> implements AdtHashTable <Key,Val
         for (int i = 0; i < word.length(); i++) 
         {
             char c = word.charAt(i);
+            int numValue = 0;
             if (c >= 'a' && c <= 'z') 
             {
-                int numValue = c - 'a' + 1;
+                numValue = c - 'a' + 1;
+            }
+            else if (c >= '0' && c <= '9') 
+            {
+                numValue = c - '0' + 27;
+            }
+            if (numValue > 0) 
+            {
                 paf = (constant * paf) + numValue;
                 paf = paf % capacity;
             }

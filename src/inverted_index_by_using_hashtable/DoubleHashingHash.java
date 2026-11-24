@@ -4,6 +4,7 @@ public class DoubleHashingHash<Key, Value> extends AbstractHash<Key, Value>
 {
     private boolean usingpaf;
     private int q;
+    private int qCapacity;
 
     public DoubleHashingHash(int capacity, double loadFactor, boolean usingpaf) 
     {
@@ -22,7 +23,7 @@ public class DoubleHashingHash<Key, Value> extends AbstractHash<Key, Value>
                 if (i % j == 0) 
                 { 
                 	prime = false; break; 
-                	}
+                }
             }
             if (prime) return i;
         }
@@ -33,8 +34,19 @@ public class DoubleHashingHash<Key, Value> extends AbstractHash<Key, Value>
     {
         String word = key.toString().toLowerCase();
         int hashVal;
-        if (usingpaf) { hashVal = paf(word); }
-        else { hashVal = ssf(word); }
+        if (usingpaf) 
+        { 
+        	hashVal = paf(word); 
+        	}
+        else 
+        {
+        	hashVal = ssf(word); 
+        }
+        if (qCapacity != capacity) 
+        {
+            q = findQ(capacity);
+            qCapacity = capacity;
+        }
         return q - (hashVal % q);
     }
 
@@ -46,7 +58,7 @@ public class DoubleHashingHash<Key, Value> extends AbstractHash<Key, Value>
         if (usingpaf) 
         { 
         	hashVal = paf(word); 
-        	}
+        }
         else 
         { 
         	hashVal = ssf(word);
@@ -60,6 +72,9 @@ public class DoubleHashingHash<Key, Value> extends AbstractHash<Key, Value>
     public void resize(int cap) 
     {
         super.resize(cap);        
-        this.q = findQ(capacity); }
+        this.q = findQ(capacity); 
+    }
+    
+    
     
 }

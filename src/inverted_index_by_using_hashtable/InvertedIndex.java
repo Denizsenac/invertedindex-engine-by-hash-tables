@@ -91,6 +91,15 @@ public class InvertedIndex
 		
 	}
 	
+    public AdtHashTable<String, Integer> remove(String word) 
+    {
+        if (word == null) 
+        {
+            return null;
+        }
+        return outerTable.remove(word.toLowerCase());
+    }
+	
 	
 	public AdtHashTable<String , Integer> search(String word)
 	{
@@ -104,10 +113,13 @@ public class InvertedIndex
 				
 	}
 	
-public int getCollisionCount() {
+	public int getCollisionCount() 	
+		{
 		
 		return outerTable.getCollisionCount();
-	}
+		}
+	
+
 	
 	
 	public void printSearchResult(AdtHashTable<String , Integer> val) 
@@ -120,6 +132,7 @@ public int getCollisionCount() {
 	        return;
 	    }
 	    System.out.println(val.size() + " documents found");
+	    
 	    
 	    
 	    AbstractHash<String, Integer> table = (AbstractHash<String, Integer>) val;

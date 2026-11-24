@@ -83,7 +83,7 @@ public class FileReader {
         catch (FileNotFoundException e) 
         {
         	
-            System.out.println("ERROR: stop_words_en.txt not found!");
+            System.err.println("ERROR: stop_words_en.txt not found!");
         }
         return stopWordsList;
     }
@@ -150,7 +150,7 @@ public class FileReader {
             scan.close();
         } catch (FileNotFoundException e) 
         {
-            System.out.println("File Not Found: " + file.getName());
+            System.err.println("File Not Found: " + file.getName());
         }
     }
 
@@ -172,7 +172,7 @@ public class FileReader {
             System.out.println("'1000' file is loaded (" + index + " words).");
         } 
         catch (FileNotFoundException e) {
-            System.out.println("ERROR: 1000.txt not found!");
+            System.err.println("ERROR: 1000.txt not found!");
         }
         return searchWords;
     }

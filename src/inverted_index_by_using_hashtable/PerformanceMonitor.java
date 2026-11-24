@@ -93,20 +93,27 @@ public class PerformanceMonitor {
 	    {
 	        if (finalIndex == null) return;
 	        Scanner scanner = new Scanner(System.in);
-	        System.out.println("Searching engine activated. Enter what you want to search? If you want to exit press 9");
+	        System.out.println("Searching engine activated. Enter what you want to search? If you want to exit, enter 'I wanna exit' ");
 	        
 	        
-	        while (true) {
+	        while (true) 
+	        {
 	            System.out.print("Search: ");
 	            String query = scanner.nextLine().trim();
-	            if (query.equalsIgnoreCase("9")) {
-	                System.out.println("END OF THE SHOW");
+	            try {
+	                if (query.equalsIgnoreCase("I wanna exit")) {
+	                    System.out.println("END OF THE SHOW");
+	                    break;
+	                }
+	            } catch (Exception e) {
+	                System.err.println("An error occurred while exiting: " + e.getMessage());
 	                break;
 	            }
 	            if (!query.isEmpty()) {
 	                finalIndex.printSearchResult(finalIndex.search(query));
 	            }
 	        }
+	        
 	        scanner.close();
 	    }
 	
